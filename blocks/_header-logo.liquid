@@ -23,17 +23,32 @@
   endif
 
   assign alt_text_fallback = 'accessibility.home_logo_alt' | t: store_name: shop.name
+  if block_settings.use_basickwear_wordmark
+    assign alt_text_fallback = 'accessibility.home_logo_alt' | t: store_name: 'BASICKWEAR'
+  endif
 %}
 
+{% style %}
+  @font-face {
+    font-family: 'Basickwear Wide';
+    src: url('{{ 'basickwear-wordmark.ttf' | asset_url }}') format('truetype');
+    font-style: normal;
+    font-weight: 100 900;
+    font-stretch: 62% 125%;
+    font-display: swap;
+  }
+{% endstyle %}
+
 {% comment %}
-  Output all logo variants, use CSS to hide/show the appropriate one
-  based on the .header[transparent] selector
+  Show the single-line wordmark, or the configured image logo variants.
+  Image variants switch based on the .header[transparent] selector.
 {% endcomment %}
 <a
   {% if template.name == 'index' and block_settings.hide_logo_on_home_page %}
     data-hidden-on-home-page
   {% endif %}
   href="{{ routes.root_url }}"
+  aria-label="{{ alt_text_fallback | escape }}"
   class="size-style spacing-style header-logo"
   style="
     {% render 'size-style', settings: block_settings %}
@@ -44,6 +59,9 @@
   "
   {{ block.shopify_attributes }}
 >
+  {% if block_settings.use_basickwear_wordmark %}
+    <span class="header-logo__wordmark" data-testid="header-logo">BASICKWEAR</span>
+  {% else %}
   {% liquid
     assign logo_width = settings.logo_height | times: settings.logo.aspect_ratio | ceil
     assign logo_width_mobile = settings.logo_height_mobile | times: settings.logo.aspect_ratio | ceil
@@ -84,9 +102,28 @@
       %}
     </span>
   {% endif %}
+  {% endif %}
 </a>
 
 {% stylesheet %}
+  .header-logo__wordmark {
+    display: block;
+    flex-shrink: 0;
+    font-family: 'Basickwear Wide', 'Arial Black', sans-serif;
+    font-size: clamp(16px, 5vw, 20px);
+    font-weight: 800;
+    font-stretch: 110%;
+    font-style: normal;
+    line-height: 1;
+    letter-spacing: 0.015em;
+    text-align: center;
+    white-space: nowrap;
+
+    @media screen and (min-width: 750px) {
+      font-size: clamp(24px, 2.1vw, 32px);
+    }
+  }
+
   .header-logo {
     display: flex;
     height: 100%;
@@ -154,6 +191,13 @@
   "tag": null,
   "class": "header-logo",
   "settings": [
+    {
+      "type": "checkbox",
+      "id": "use_basickwear_wordmark",
+      "label": "Use BASICKWEAR wordmark",
+      "default": true,
+      "info": "Show the bold, single-line BASICKWEAR wordmark instead of the uploaded logo."
+    },
     {
       "type": "paragraph",
       "content": "t:content.edit_logo_in_theme_settings"
