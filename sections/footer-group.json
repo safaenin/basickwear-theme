@@ -20,10 +20,7 @@
         "footer p {font-family: \"Oswald\", sans-serif !important;}"
       ],
       "name": "t:names.footer",
-      "settings": {
-        "instagram_url": "https://www.instagram.com/basickwear.store/",
-        "youtube_url": "https://www.youtube.com/channel/UCn-C-oPanhJMjTWfBqWKFIg"
-      }
+      "settings": {}
     },
     "footer_utilities_jLGE8U": {
       "type": "footer-utilities",
